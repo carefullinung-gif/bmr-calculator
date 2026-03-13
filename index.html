@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Health - BMR & TDEE Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF0080;
+            --secondary: #4FACFE;
+            --accent: #FF8C00;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2d3436;
+            --subtext: #636e72;
+            --radius: 20px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        /* Header Section */
+        .info-header {
+            background: var(--card);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            text-align: center;
+            border-bottom: 6px solid var(--primary);
+        }
+
+        h1 { 
+            font-size: 2.5rem; 
+            margin: 0 0 30px 0;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .definition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .def-box {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: left;
+            transition: transform 0.3s ease;
+            border: 1px solid #eee;
+        }
+
+        .def-box:hover { transform: translateY(-5px); }
+        .def-box strong { font-size: 1.3rem; display: block; margin-bottom: 10px; }
+        .bmr-text { color: var(--primary); }
+        .tdee-text { color: var(--secondary); }
+
+        /* Calculation Section */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .step-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .badge {
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(255,0,128,0.3);
+        }
+
+        .badge.tdee { background: linear-gradient(135deg, #00F2FE, var(--secondary)); }
+
+        h2 { font-size: 1.8rem; margin-top: 0; margin-bottom: 25px; }
+
+        /* Input Styles */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--subtext); }
+        
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eef0f2;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            background-color: #fcfdfe;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(255,0,128,0.05);
+        }
+
+        /* Gender Select */
+        .gender-select { display: flex; gap: 15px; margin-bottom: 25px; }
+        .gender-select label { flex: 1; margin: 0; cursor: pointer; }
+        .gender-btn {
+            padding: 15px;
+            border: 2px solid #eef0f2;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        input[type="radio"]:checked + .gender-btn {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(255,0,128,0.2);
+        }
+
+        /* Buttons */
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-bmr { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+        .btn-tdee { background: linear-gradient(135deg, #00F2FE, var(--secondary)); }
+        .btn-reset { background: #f1f2f6; color: var(--subtext); font-size: 0.9rem; margin-top: 10px; }
+
+        button:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); filter: brightness(1.1); }
+        .btn-reset:hover { background: #e2e4e9; color: var(--text); }
+
+        /* Result Boxes */
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bmr-res { background: #fff5f8; border: 2px dashed var(--primary); }
+        .tdee-res { background: #f0f9ff; border: 2px dashed var(--secondary); }
+
+        .res-label { font-size: 1rem; color: var(--subtext); margin-bottom: 5px; display: block; }
+        .res-val { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+            body { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="info-header">
+        <h1>คำนวณพลังงานสุขภาพ 🩺</h1>
+        <div class="definition-grid">
+            <div class="def-box">
+                <strong class="bmr-text">BMR (Basal Metabolic Rate)</strong>
+                คือ อัตราการเผาผลาญพื้นฐาน เป็นพลังงานขั้นต่ำที่ร่างกายต้องการเพื่อคงการทำงานของอวัยวะต่างๆ แม้ในขณะที่เรานอนหลับหรือไม่ได้ขยับตัว
+            </div>
+            <div class="def-box">
+                <strong class="tdee-text">TDEE (Total Daily Energy Expenditure)</strong>
+                คือ พลังงานที่ใช้ทั้งหมดต่อวัน โดยนำค่า BMR มาคำนวณร่วมกับกิจกรรมต่างๆ ที่เราทำ ช่วยให้รู้ปริมาณแคลอรี่ที่ควรได้รับจริง
+            </div>
+        </div>
+    </div>
+
+    <div class="calc-grid">
+        <div class="step-card">
+            <div class="badge">STEP 01</div>
+            <h2 style="color: var(--primary);">คำนวณ BMR 🌡️</h2>
+            
+            <div class="gender-select">
+                <label>
+                    <input type="radio" name="gender" value="male" checked hidden>
+                    <div class="gender-btn">ชาย 👨</div>
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="female" hidden>
+                    <div class="gender-btn">หญิง 👩</div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>น้ำหนักตัว (kg.)</label>
+                <input type="number" id="w" placeholder="ระบุน้ำหนัก">
+            </div>
+            <div class="form-group">
+                <label>ส่วนสูง (cm.)</label>
+                <input type="number" id="h" placeholder="ระบุส่วนสูง">
+            </div>
+            <div class="form-group">
+                <label>อายุ (ปี)</label>
+                <input type="number" id="a" placeholder="ระบุอายุ">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-bmr" onclick="calcBMR()">คำนวณค่า BMR ⚡</button>
+                <button class="btn-reset" onclick="resetBMR()">ล้างข้อมูล 🔄</button>
+            </div>
+
+            <div id="res-bmr" class="result-box bmr-res">
+                <span class="res-label">ค่า BMR พื้นฐานของคุณ</span>
+                <span id="v-bmr" class="res-val" style="color: var(--primary);">0</span>
+                <span style="display:block; margin-top:5px; font-weight:700;">kcal / วัน</span>
+            </div>
+        </div>
+
+        <div class="step-card" id="tdee-panel" style="opacity: 0.5; pointer-events: none;">
+            <div class="badge tdee">STEP 02</div>
+            <h2 style="color: var(--secondary);">คำนวณ TDEE 🏃‍♂️</h2>
+            
+            <div class="form-group">
+                <label>เลือกระดับกิจกรรมประจำวัน</label>
+                <select id="act">
+                    <option value="1.2">นั่งทำงานอยู่กับที่ / ไม่ได้ออกกำลังกาย</option>
+                    <option value="1.375">ออกกำลังกายเบาๆ (1-3 วัน/สัปดาห์)</option>
+                    <option value="1.55">ออกกำลังกายปานกลาง (3-5 วัน/สัปดาห์)</option>
+                    <option value="1.725">ออกกำลังกายหนัก (6-7 วัน/สัปดาห์)</option>
+                    <option value="1.9">ออกกำลังกายหนักมาก / งานใช้แรงเยอะ</option>
+                </select>
+            </div>
+
+            <button class="btn-tdee" onclick="calcTDEE()">คำนวณค่า TDEE 🚀</button>
+
+            <div id="res-tdee" class="result-box tdee-res">
+                <span class="res-label">ค่า TDEE พลังงานที่คุณใช้จริง</span>
+                <span id="v-tdee" class="res-val" style="color: var(--secondary);">0</span>
+                <span style="display:block; margin-top:5px; font-weight:700;">kcal / วัน</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let bmrResult = 0;
+
+    function calcBMR() {
+        const weight = parseFloat(document.getElementById('w').value);
+        const height = parseFloat(document.getElementById('h').value);
+        const age = parseFloat(document.getElementById('a').value);
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+
+        if (!weight || !height || !age) {
+            alert("กรุณาใส่ข้อมูลส่วนตัวให้ครบถ้วนก่อนนะครับ 😊");
+            return;
+        }
+
+        // สูตร Harris-Benedict
+        if (gender === 'male') {
+            bmrResult = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+        } else {
+            bmrResult = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+        }
+
+        document.getElementById('v-bmr').innerText = Math.round(bmrResult).toLocaleString();
+        document.getElementById('res-bmr').style.display = 'block';
+
+        // ปลดล็อกฝั่ง TDEE
+        const tdeePanel = document.getElementById('tdee-panel');
+        tdeePanel.style.opacity = "1";
+        tdeePanel.style.pointerEvents = "auto";
+        tdeePanel.style.transform = "scale(1.02)";
+        setTimeout(() => tdeePanel.style.transform = "scale(1)", 200);
+    }
+
+    function calcTDEE() {
+        const activity = parseFloat(document.getElementById('act').value);
+        const tdeeResult = bmrResult * activity;
+        document.getElementById('v-tdee').innerText = Math.round(tdeeResult).toLocaleString();
+        document.getElementById('res-tdee').style.display = 'block';
+    }
+
+    function resetBMR() {
+        document.querySelectorAll('input[type="number"]').forEach(i => i.value = "");
+        document.querySelectorAll('.result-box').forEach(r => r.style.display = 'none');
+        const tdeePanel = document.getElementById('tdee-panel');
+        tdeePanel.style.opacity = "0.5";
+        tdeePanel.style.pointerEvents = "none";
+        bmrResult = 0;
+    }
+</script>
+</body>
+</html>
